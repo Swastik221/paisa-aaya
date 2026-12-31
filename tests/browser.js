@@ -23,7 +23,7 @@ const HELP = `
   const click = async (words) => { const top = document.querySelector('dialog[open]') ?? document; const el = [...top.querySelectorAll('button, a, label')].find((e) => e.textContent.trim() === words); if (!el) throw new Error('Nothing to click: ' + words); el.click(); await settle(); };
   const type = (label, value) => { const top = document.querySelector('dialog[open]') ?? document; const l = [...top.querySelectorAll('label')].find((e) => e.textContent.trim() === label); if (!l) throw new Error('No field: ' + label); const i = document.getElementById(l.htmlFor); i.value = value; i.dispatchEvent(new Event('input', { bubbles: true })); return i; };
   const text = () => document.querySelector('main').innerText;
-  const book = () => JSON.parse(localStorage.getItem('haqdaar.v1'));
+  const book = () => JSON.parse(localStorage.getItem('paisaaaya.v1'));
 `;
 try {
   const page = await chrome.page({ width: 390, height: 844, mobile: true });

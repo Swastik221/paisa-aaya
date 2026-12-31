@@ -29,7 +29,7 @@ function slip() {
     h('small', {}, t('slipOnly'))));
 }
 function keep() {
-  try { if (touched) sessionStorage.setItem('haqdaar.draft', JSON.stringify(form.read())); } catch { /* the book opens empty instead */ }
+  try { if (touched) sessionStorage.setItem('paisaaaya.draft', JSON.stringify(form.read())); } catch { /* the book opens empty instead */ }
   location.href = 'app.html#/add';
 }
 function draw() {

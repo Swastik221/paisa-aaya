@@ -113,15 +113,15 @@ function profileDialog() {
 
 // ---------- files ----------
 function backup() {
-  const url = URL.createObjectURL(new Blob([JSON.stringify({ app: 'haqdaar', ...book }, null, 2)], { type: 'application/json' }));
-  h('a', { href: url, download: `haqdaar-${today()}.json` }).click();
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ app: 'paisa-aaya', ...book }, null, 2)], { type: 'application/json' }));
+  h('a', { href: url, download: `paisa-aaya-${today()}.json` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 async function restore(e) {
   let data;
   try { data = JSON.parse(await e.target.files[0].text()); } catch { data = null; }
   dialog.close();
-  if (data?.app !== 'haqdaar') { toast(t('restoreBad')); return; }
+  if (data?.app !== 'paisa-aaya') { toast(t('restoreBad')); return; }
   sure('restoreSure', () => { book = clean(data); location.hash = ''; keep(); }, 'restore');
 }
 async function importCsv(e) {
@@ -285,7 +285,7 @@ function claimPage(buyer) {
       buyer.log.length > 0 && [h('h2', {}, 'Requests for payment sent'), h('ul', {}, buyer.log.map((l) => h('li', {}, `${day(l.date)}: ${{ reminder: 'reminder', firm: 'second request', notice: 'final notice' }[l.step]}`)))],
       h('h2', {}, 'Papers attached'), h('ul', {}, buyer.proof.length ? Object.keys(PROOF).filter((k) => buyer.proof.includes(k)).map((k) => h('li', {}, PROOF[k][0])) : h('li', {}, 'None ticked yet')),
       missing.length > 0 && [h('h2', {}, 'Still to collect'), h('ul', {}, missing.map((k) => h('li', {}, PROOF[k][0])))],
-      h('p', { class: 'soft' }, 'Draft prepared with Haqdaar from details entered by the supplier. Check every line against the original papers, and have a CA or lawyer review it before filing.')),
+      h('p', { class: 'soft' }, 'Draft prepared with Paisa Aaya from details entered by the supplier. Check every line against the original papers, and have a CA or lawyer review it before filing.')),
   ];
 }
 
@@ -308,7 +308,7 @@ function draw() {
 function addFromHome() {
   if (location.hash !== '#/add') return;
   let draft = null;
-  try { draft = JSON.parse(sessionStorage.getItem('haqdaar.draft')); sessionStorage.removeItem('haqdaar.draft'); } catch { /* start blank */ }
+  try { draft = JSON.parse(sessionStorage.getItem('paisaaaya.draft')); sessionStorage.removeItem('paisaaaya.draft'); } catch { /* start blank */ }
   history.replaceState(null, '', location.pathname);
   if (book.sample) book = emptyBook();
   draw();
@@ -318,7 +318,7 @@ $('lang').onclick = () => { setLang(lang() === 'hi' ? 'en' : 'hi'); msgLang = nu
 $('settings').onclick = profileDialog;
 addEventListener('hashchange', draw);
 // Another tab may have changed the book, and the day may have changed while this one was asleep.
-addEventListener('storage', (e) => { if (e.key?.startsWith('haqdaar.v')) { book = load(); draw(); } });
+addEventListener('storage', (e) => { if (e.key?.startsWith('paisaaaya.v')) { book = load(); draw(); } });
 let day = today();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && today() !== day && !dialog.open) { day = today(); draw(); } });
 draw();

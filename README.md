@@ -1,8 +1,8 @@
-# Haqdaar (हक़दार)
+# Paisa Aaya (पैसा आया)
 
 Helps India's micro and small suppliers get paid. Tell it about a late bill, by voice or typing, and it works out the interest the law adds, drafts the WhatsApp message in Hindi, Hinglish or English, and prepares the claim file.
 
-**[Open Haqdaar](https://swastik221.github.io/haqdaar/)**
+**[Open Paisa Aaya](https://swastik221.github.io/paisa-aaya/)**
 
 ## Run it
 

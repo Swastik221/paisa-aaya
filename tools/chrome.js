@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 export async function openChrome() {
-  const dir = mkdtempSync(join(tmpdir(), 'haqdaar-chrome-'));
+  const dir = mkdtempSync(join(tmpdir(), 'paisa-aaya-chrome-'));
   const proc = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--hide-scrollbars', '--force-color-profile=srgb', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const browserUrl = await new Promise((ok, no) => {
     let out = '';

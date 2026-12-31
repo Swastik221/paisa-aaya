@@ -2,7 +2,7 @@
 import { claim, addDays, toDay, OLDEST } from './interest.js';
 import { parseDate } from './parse.js';
 
-const KEY = 'haqdaar.v1';
+const KEY = 'paisaaaya.v1';
 export const emptyBook = () => ({ profile: {}, buyers: [], bills: [] });
 const id = () => crypto.randomUUID();
 const text = (v, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');

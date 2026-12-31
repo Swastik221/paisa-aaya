@@ -3,7 +3,7 @@ import { todayIso, showDate } from './dates.js';
 
 const W = {
   // shared
-  brand: ['Haqdaar', 'हक़दार'],
+  brand: ['Paisa Aaya', 'पैसा आया'],
   tag: ['Get paid what you are owed', 'जो आपका है, वो आपको मिले'],
   openBook: ['Open my book', 'मेरा खाता खोलें'],
   other: ['हिन्दी', 'English'],
@@ -52,7 +52,7 @@ const W = {
   mathP2: ['Rates come from RBI circulars and were last checked on {d}. When the rate changed during the delay, each day uses the rate of that day. This is a calculator, not legal advice.', 'दरें आरबीआई के परिपत्रों से ली गई हैं और {d} को जांची गई थीं। देरी के दौरान दर बदली हो, तो हर दिन पर उसी दिन की दर लगती है। यह हिसाब का औज़ार है, कानूनी सलाह नहीं।'],
   privTitle: ['Your book stays with you', 'आपका खाता आपके पास रहता है'],
   privP: ['No sign-up. No server. Your bills are saved only in this browser, and the page is blocked from sending them anywhere. Clearing browser data erases them, so keep a backup file.', 'न साइन-अप, न सर्वर। बिल सिर्फ़ इसी ब्राउज़र में सेव होते हैं, और यह पेज उन्हें कहीं भेज नहीं सकता। ब्राउज़र का डेटा मिटाने पर ये मिट जाएंगे, इसलिए बैकअप फ़ाइल रखें।'],
-  foot: ['Haqdaar is an independent tool, not a government service or a law firm.', 'हक़दार एक स्वतंत्र औज़ार है। यह सरकारी सेवा या लॉ फ़र्म नहीं है।'],
+  foot: ['Paisa Aaya is an independent tool, not a government service or a law firm.', 'पैसा आया एक स्वतंत्र औज़ार है। यह सरकारी सेवा या लॉ फ़र्म नहीं है।'],
 
   // book
   book: ['My book', 'मेरा खाता'], addBill: ['Add a bill', 'बिल जोड़ें'], settings: ['My business', 'मेरा व्यवसाय'],
@@ -88,7 +88,7 @@ const W = {
   q1: ['What do you do?', 'आप क्या करते हैं?'], q1a: ['Make goods', 'सामान बनाते हैं'], q1b: ['Provide a service', 'सेवा देते हैं'], q1c: ['Buy and resell', 'खरीदकर बेचते हैं'],
   q2: ['Size on your Udyam certificate', 'उद्यम प्रमाणपत्र पर आकार'], q2a: ['Micro', 'सूक्ष्म'], q2b: ['Small', 'लघु'], q2c: ['Medium or bigger', 'मध्यम या बड़ा'],
   udyam: ['Udyam number', 'उद्यम नंबर'], udyamDate: ['Udyam registration date', 'उद्यम पंजीकरण की तारीख'], myName: ['Business name', 'व्यवसाय का नाम'], city: ['City', 'शहर'], upi: ['UPI ID for payments', 'भुगतान के लिए UPI ID'],
-  backup: ['Save a backup file', 'बैकअप फ़ाइल सेव करें'], restore: ['Restore from a backup', 'बैकअप से वापस लाएं'], restoreSure: ['Replace everything in your book with this backup?', 'खाते की सारी जानकारी इस बैकअप से बदल दें?'], restoreBad: ['That is not a Haqdaar backup file.', 'यह हक़दार की बैकअप फ़ाइल नहीं है।'],
+  backup: ['Save a backup file', 'बैकअप फ़ाइल सेव करें'], restore: ['Restore from a backup', 'बैकअप से वापस लाएं'], restoreSure: ['Replace everything in your book with this backup?', 'खाते की सारी जानकारी इस बैकअप से बदल दें?'], restoreBad: ['That is not a Paisa Aaya backup file.', 'यह पैसा आया की बैकअप फ़ाइल नहीं है।'],
   e_need: ['Please fill this in.', 'कृपया इसे भरें।'], e_amount: ['Enter an amount above zero.', 'शून्य से ज़्यादा रकम भरें।'], e_date: ['Enter a real date.', 'सही तारीख भरें।'], e_future: ['This date is in the future.', 'यह तारीख अभी आई नहीं है।'], e_old: ['This is from before February 2023. Old claims can expire, so talk to a lawyer first.', 'यह फ़रवरी 2023 से पहले का है। पुराने दावे खत्म हो सकते हैं, इसलिए पहले वकील से बात करें।'],
   e_udyam: ['It looks like UDYAM-UP-43-0000000.', 'यह UDYAM-UP-43-0000000 जैसा होता है।'], e_phone: ['Enter a 10-digit number.', '10 अंकों का नंबर भरें।'], e_dup: ['This bill number is already saved for this buyer.', 'इस खरीदार का यह बिल नंबर पहले से सेव है।'], e_before: ['This is before the goods were delivered.', 'यह तारीख माल देने से पहले की है।'], e_save: ['This browser would not save your book. Check that storage is allowed and not full.', 'ब्राउज़र ने खाता सेव नहीं किया। देखें कि स्टोरेज की अनुमति है और जगह खाली है।'],
   impDone: ['Bills added: {n}', 'जोड़े गए बिल: {n}'], impDup: ['Already in your book: {n}', 'पहले से खाते में: {n}'], impSkip: ['Not added:', 'नहीं जोड़े गए:'], impRow: ['Row {n}, {b}: {w}', 'पंक्ति {n}, {b}: {w}'],
@@ -109,14 +109,14 @@ let current;
 export function lang() {
   if (!current) {
     let saved = null;
-    try { saved = localStorage.getItem('haqdaar.lang'); } catch { /* storage is off */ }
+    try { saved = localStorage.getItem('paisaaaya.lang'); } catch { /* storage is off */ }
     current = saved === 'hi' || saved === 'en' ? saved : 'en';
   }
   return current;
 }
 export function setLang(next) {
   current = next;
-  try { localStorage.setItem('haqdaar.lang', next); } catch { /* storage is off */ }
+  try { localStorage.setItem('paisaaaya.lang', next); } catch { /* storage is off */ }
 }
 export function t(key, values = {}) {
   if (!W[key]) throw new Error(`No words for ${key}`);
