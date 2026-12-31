@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
 import { connect } from '../tools/chrome.js';
 
 const APP = 'io.github.swastik221.paisaaaya.test', MAIN = `${APP}/io.github.swastik221.paisaaaya.MainActivity`;
@@ -14,7 +15,31 @@ async function until(what, test, seconds = 40) {
   for (let n = 0; n < seconds * 2; n++) { try { const got = await test(); if (got) return got; } catch { /* not yet */ } await wait(500); }
   throw new Error(`Waited too long for: ${what}`);
 }
-const shot = (name) => { if (shots) writeFileSync(`${shots}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 })); };
+const screen = () => execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 });
+/** The share of dark pixels in the middle of the screen: near zero for a blank page. */
+function ink(png) {
+  let at = 8, wide, high, data = [];
+  while (at < png.length) {
+    const size = png.readUInt32BE(at), kind = png.toString('latin1', at + 4, at + 8), body = png.subarray(at + 8, at + 8 + size);
+    if (kind === 'IHDR') { wide = body.readUInt32BE(0); high = body.readUInt32BE(4); assert.deepEqual([...body.subarray(8, 13)], [8, 6, 0, 0, 0]); }
+    if (kind === 'IDAT') data.push(body);
+    at += size + 12;
+  }
+  const raw = inflateSync(Buffer.concat(data)), row = wide * 4;
+  let above = Buffer.alloc(row), dark = 0, seen = 0;
+  for (let y = 0; y < high; y++) {
+    const how = raw[y * (row + 1)], line = Buffer.from(raw.subarray(y * (row + 1) + 1, (y + 1) * (row + 1)));
+    for (let x = 0; x < row; x++) {
+      const a = x < 4 ? 0 : line[x - 4], b = above[x], c = x < 4 ? 0 : above[x - 4], p = a + b - c;
+      const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+      line[x] += [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][how];
+    }
+    if (y > high * 0.33 && y < high * 0.75) for (let x = Math.floor(wide * 0.15) * 4; x < wide * 0.85 * 4; x += 4) { seen++; if (line[x] < 130) dark++; }
+    above = line;
+  }
+  return dark / seen;
+}
+const shot = (name) => { if (shots) writeFileSync(`${shots}/${name}.png`, screen()); };
 const front = () => /(?:topResumedActivity|mResumedActivity|ResumedActivity)[=:].*/.exec(shell('dumpsys activity activities'))?.[0] ?? '';
 const home = () => until('the app to be in front', () => front().includes(APP));
 async function open() {
@@ -33,6 +58,7 @@ const HELP = `
   const click = async (words) => { const top = document.querySelector('dialog[open]') ?? document; const el = [...top.querySelectorAll('button, a, label')].find((e) => e.textContent.trim() === words); if (!el) throw new Error('Nothing to click: ' + words); el.click(); await settle(); };
   const type = (label, value) => { const l = [...document.querySelectorAll('dialog label')].find((e) => e.textContent.trim() === label); const i = document.getElementById(l.htmlFor); i.value = value; i.dispatchEvent(new Event('input', { bubbles: true })); };
   const text = () => document.querySelector('main').innerText;
+  const book = () => JSON.parse(localStorage.getItem('paisaaaya.v1'));
 `;
 let step = '';
 const it = async (name, fn) => { step = name; await fn(); console.log(`✔ ${name}`); };
@@ -96,7 +122,8 @@ try {
     shot('7-claim');
     await run(`await click('Print or save as PDF');`);
     await until('the print screen', () => /printspooler/i.test(front()), 20);
-    await wait(2500);
+    const drawn = await until('the claim to show in the print preview', () => { const n = ink(screen()); return n > 0.004 && n; }, 12).catch((e) => { shot('8-print'); throw e; });
+    console.log(`  print preview: ${(drawn * 100).toFixed(1)}% ink`);
     shot('8-print');
     shell('input keyevent 4');
     await home();
@@ -105,13 +132,15 @@ try {
     shell(`am force-stop ${APP}`);
     page = await open();
     assert.match(await run('return text()'), /Sharma Traders/);
+    await wait(1200);
     shot('9-list');
   });
   await it('a reminder arrives on the day, and opens that buyer', async () => {
     await run(`$$('.buyers a')[0].click(); await settle(); await click('I have sent it');`);
     await until('the alarm to be set', () => shell('dumpsys alarm').includes(`${APP}/io.github.swastik221.paisaaaya.Reminders`), 10);
-    await run(`location.hash = '#/'; await settle();`);
+    const id = await run(`location.hash = '#/'; await settle(); return book().buyers[0].id;`);
     shell('input keyevent 3');
+    // Changing the date needs root, which also drops the link to the page.
     adb('root'); await wait(3000); adb('wait-for-device');
     shell('settings put global auto_time 0');
     shell(`date @${Math.floor(Date.now() / 1000) + 8 * 86400}`);
@@ -119,9 +148,7 @@ try {
     assert.match(note, /Sharma Traders/);
     assert.match(note, /Next step: Mention the law/);
     shell('cmd statusbar expand-notifications'); await wait(2000); shot('10-reminder'); shell('cmd statusbar collapse');
-    const buyer = await page.run(`return JSON.parse(localStorage.getItem('paisaaaya.v1')).buyers[0].id`).catch(() => null);
     page = await open();
-    const id = buyer ?? await run(`return JSON.parse(localStorage.getItem('paisaaaya.v1')).buyers[0].id`);
     shell(`am start -n ${MAIN} --es buyer ${id}`);
     await until('the buyer to open', () => run(`return location.hash === '#/buyer/${id}'`), 10);
     shell(`am start -n ${MAIN} --es buyer "x');alert(1)"`);

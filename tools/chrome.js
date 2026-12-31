@@ -18,6 +18,7 @@ export async function connect(address) {
     if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') errors.push(`${m.params.entry.text} ${m.params.entry.url ?? ''}`);
     listeners.get(m.method)?.splice(0).forEach((f) => f(m.params));
   };
+  ws.onclose = () => { for (const w of waiting.values()) w.no(new Error('The page went away')); waiting.clear(); };
   const send = (method, params = {}) => new Promise((ok, no) => { waiting.set(++n, { ok, no }); ws.send(JSON.stringify({ id: n, method, params })); });
   const once = (method) => new Promise((ok) => listeners.set(method, [...(listeners.get(method) ?? []), ok]));
   await Promise.all(['Page', 'Runtime', 'Log', 'Network'].map((d) => send(`${d}.enable`)));

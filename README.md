@@ -2,7 +2,7 @@
 
 Helps India's micro and small suppliers get paid. Tell it about a late bill, by voice or typing, and it works out the interest the law adds, drafts the WhatsApp message in Hindi, Hinglish or English, and prepares the claim file.
 
-**[Open Paisa Aaya](https://swastik221.github.io/paisa-aaya/)**
+**[Open Paisa Aaya](https://swastik221.github.io/paisa-aaya/)** or **[get the Android app](https://swastik221.github.io/paisa-aaya/download/)**
 
 ## Run it
 
@@ -29,6 +29,20 @@ The rule covers micro and small makers and service providers with Udyam registra
 
 This is a calculator, not legal advice.
 
+## The Android app
+
+The app in `android/` packs the same pages. It has no internet permission, so Android itself stops bills leaving the phone. It adds the phone's speech, file picker and printing, and reminders when a buyer's next step is due.
+
+GitHub builds it, so no Android tools are needed on your computer. On every push to `android-app`, `android.yml` runs Android's store checks and uses the app on an emulator (`tests/android.js`).
+
+To release a version:
+
+1. Raise `versionCode` and `versionName` in `android/app/build.gradle.kts`, then push.
+2. Download the `store` files from the finished run: `gh run download <run> -n store -D built`
+3. Sign them: `tools/release.sh built 1.1`. This needs the key in `launch/signing`, which is never uploaded.
+4. Create the release: `gh release create v1.1 launch/app/paisa-aaya.apk`. This also starts a check of the public download.
+5. Push `site/download/version.js`, so the download page points to it.
+
 ## Files
 
 | File | What it does |
@@ -39,4 +53,6 @@ This is a calculator, not legal advice.
 | `site/messages.js` | The three messages in three languages |
 | `site/words.js` | Every word on the pages, English and Hindi |
 | `site/app.js`, `site/home.js`, `site/billform.js` | The pages |
-| `tools/` | Chrome driver, and the script that draws the icons |
+| `site/download/` | The download page |
+| `android/` | The Android app: `MainActivity.java`, `Reminders.java`, and `native.js`, which joins them to the pages |
+| `tools/` | Chrome driver, icons, app packing, signing, and the emulator scripts |

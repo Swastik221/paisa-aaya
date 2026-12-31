@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Waits for the emulator to finish starting, then installs the test app.
+# Waits for the emulator to finish starting, then installs the test app, or the file given.
 set -euo pipefail
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
 for _ in $(seq 210); do
@@ -8,7 +8,7 @@ for _ in $(seq 210); do
     adb shell settings put global transition_animation_scale 0
     adb shell svc power stayon true
     adb shell input keyevent 82
-    adb install android/app/build/outputs/apk/debug/app-debug.apk
+    adb install "${1:-android/app/build/outputs/apk/debug/app-debug.apk}"
     exit 0
   fi
   if ! pgrep -f 'tools/emulator.sh|emulator.*-avd phone' > /dev/null; then break; fi
