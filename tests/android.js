@@ -100,9 +100,9 @@ try {
     shot('5-buyer');
   });
   await it('WhatsApp links leave the app, and back returns to it', async () => {
-    adb('logcat', '-c');
+    adb('logcat', '-b', 'main', '-b', 'system', '-c');
     await run(`await click('Open in WhatsApp');`);
-    await until('the link to be handed over', () => /START.*android\.intent\.action\.VIEW.*(wa\.me|https)/.test(adb('logcat', '-d', '-b', 'system', '-b', 'main', '-b', 'events', '-s', 'ActivityTaskManager:I')), 15);
+    await until('the link to be handed over', () => /START.*android\.intent\.action\.VIEW.*(wa\.me|https)/.test(adb('logcat', '-d', '-b', 'system', '-b', 'main', '-s', 'ActivityTaskManager:I')), 15);
     assert.match(await run('return location.href'), /appassets/);
     await open();
   });
@@ -158,7 +158,8 @@ try {
   });
   assert.deepEqual(page.errors, []);
   assert.doesNotMatch(adb('logcat', '-d', '-b', 'crash'), new RegExp(APP));
-  console.log('✔ no errors or crashes');
+  assert.doesNotMatch(adb('logcat', '-d', '-b', 'events'), new RegExp(`am_anr.*${APP}`));
+  console.log('✔ no errors, crashes or freezes');
   process.exit(0);
 } catch (e) {
   try { shot('failed'); console.error('In front:', front()); } catch { /* the phone is gone */ }

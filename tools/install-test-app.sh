@@ -4,6 +4,8 @@ set -euo pipefail
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
 for _ in $(seq 210); do
   if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then
+    # The slow emulator's own home screen can freeze and cover the app. The tests check our app for freezes themselves.
+    adb shell settings put global hide_error_dialogs 1
     adb shell settings put global window_animation_scale 0
     adb shell settings put global transition_animation_scale 0
     adb shell svc power stayon true
