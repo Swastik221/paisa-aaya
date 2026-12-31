@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url), out = new URL('android/app/src/main/assets/site/', root), cache = new URL('android/.fonts/', root);
-const SKIP = /\/(sw\.js|share\.png|manifest\.webmanifest)$/;
+const SKIP = /\/(sw\.js|share\.png|manifest\.webmanifest|download\/?)$/;
 // Anek by Ek Type, under the SIL Open Font License, fixed to one version by its git hashes.
 const COMMIT = '4317955edd773926becc93ea9557c7e4bd51e532';
 const FONTS = [
@@ -42,6 +42,7 @@ for (const file of ['index.html', 'app.html']) {
   change('https://fonts.gstatic.com', "'self'");
   change(/<link rel="manifest".*\n/, '');
   change('<script type="module"', '<script src="native.js"></script>\n<script type="module"');
+  html = html.replace(/<a class="web".*?<\/a>/g, ''); // links to the download page
   html = html.replace(/<(link rel="canonical"|meta property="og:|meta name="twitter:).*\n/g, '');
   if (/https?:/.test(html)) throw new Error(`${file} still points at the internet`);
   writeFileSync(at, html);

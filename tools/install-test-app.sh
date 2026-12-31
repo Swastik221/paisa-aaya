@@ -11,6 +11,7 @@ for _ in $(seq 210); do
     adb install android/app/build/outputs/apk/debug/app-debug.apk
     exit 0
   fi
+  if ! pgrep -f 'tools/emulator.sh|emulator.*-avd phone' > /dev/null; then break; fi
   sleep 2
 done
 echo 'The emulator did not start.'

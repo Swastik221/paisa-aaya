@@ -30,8 +30,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: node tools/app-files.js
-      - run: gradle --no-daemon --parallel lintDebug bundleRelease
+      - run: gradle --no-daemon --parallel lintDebug bundleRelease assembleRelease
         working-directory: android
+      - run: cp "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" android/app/build/outputs/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -40,6 +41,8 @@ jobs:
             android/app/build/reports/lint-results-debug.txt
             android/app/build/reports/lint-results-debug.html
             android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/apk/release/app-release-unsigned.apk
+            android/app/build/outputs/apksigner.jar
 
   phone:
     runs-on: ubuntu-24.04

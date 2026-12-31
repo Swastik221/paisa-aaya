@@ -12,8 +12,8 @@ test('every line exists in both languages with the same blanks', () => {
   }
 });
 test('every word the pages ask for exists', () => {
-  for (const file of ['index.html', 'app.html', 'home.js', 'app.js', 'billform.js']) {
+  for (const file of ['index.html', 'app.html', 'home.js', 'app.js', 'billform.js', 'download/index.html', 'download/download.js']) {
     const source = readFileSync(new URL(`../site/${file}`, import.meta.url), 'utf8');
-    for (const [, key] of source.matchAll(/(?:\bt\('|data-t="|data-t-label=")(\w+)['"]/g)) assert.ok(allWords[key], `${file}: ${key}`);
+    for (const [, key] of source.matchAll(/(?:\bt\('|data-t="|data-alt=")(\w+)['"]/g)) assert.ok(allWords[key], `${file}: ${key}`);
   }
 });

@@ -98,6 +98,26 @@ const W = {
   // reminders, in the Android app
   r_late: ['The time to pay is over. You can send a reminder.', 'भुगतान का समय निकल गया। अब याद दिला सकते हैं।'], r_next: ['Next step: {s}', 'अगला कदम: {s}'],
 
+  // download page
+  getApp: ['Get the app', 'ऐप लें'],
+  d_web: ['Use it in the browser', 'ब्राउज़र में चलाएं'],
+  d_title: ['Remembers who owes you. Reminds you to ask.', 'किसने पैसा नहीं दिया, याद रखता है। कब मांगना है, बताता है।'],
+  d_lead: ['Paisa Aaya for Android. Say one line about a bill, and it works out the interest and drafts the WhatsApp message.', 'Android के लिए पैसा आया। बिल के बारे में एक लाइन बोलिए। ब्याज का हिसाब और WhatsApp संदेश तैयार।'],
+  d_get: ['Download for Android', 'Android के लिए डाउनलोड करें'],
+  d_facts: ['Free. {mb} MB. Android 8 or newer. Version {v}.', 'मुफ़्त। {mb} MB। Android 8 या नया। वर्ज़न {v}।'],
+  d_iphone: ['On an iPhone, use it in the browser instead.', 'iPhone पर इसे ब्राउज़र में चलाएं।'], d_desk: ['You’re on a computer. Scan the code below with your phone.', 'आप कंप्यूटर पर हैं। नीचे दिया कोड फ़ोन से स्कैन करें।'],
+  d_alt1: ['The app showing one buyer, the amount owed and a ready message', 'ऐप में एक खरीदार, बकाया रकम और तैयार संदेश'], d_alt2: ['A phone notification saying it is time for the next step', 'फ़ोन पर सूचना कि अगले कदम का समय आ गया है'],
+  d_how: ['How to install it', 'कैसे इंस्टॉल करें'],
+  d_1: ['Tap Download', 'डाउनलोड दबाएं'], d_1p: ['If your browser asks whether to keep the file, choose to keep it.', 'ब्राउज़र पूछे कि फ़ाइल रखनी है या नहीं, तो रखने का विकल्प चुनें।'],
+  d_2: ['Open the file', 'फ़ाइल खोलें'], d_2p: ['The first time, Android asks you to allow installs from your browser. You can turn that off again afterwards.', 'पहली बार Android आपके ब्राउज़र से ऐप इंस्टॉल करने की अनुमति मांगेगा। बाद में इसे फिर बंद कर सकते हैं।'],
+  d_3: ['Tap Install', 'इंस्टॉल दबाएं'], d_3p: ['Open Paisa Aaya and add your first late bill.', 'पैसा आया खोलें और पहला बकाया बिल जोड़ें।'],
+  d_warn: ['This app is not on the Play Store yet, so your phone will show a warning, and some phones may add extra steps. Install it only from this page. If your phone won’t allow it, the browser version does everything except reminders.', 'यह ऐप अभी Play Store पर नहीं है, इसलिए फ़ोन चेतावनी दिखाएगा और कुछ फ़ोन में ज़्यादा कदम हो सकते हैं। इसे सिर्फ़ इसी पेज से इंस्टॉल करें। फ़ोन अनुमति न दे, तो ब्राउज़र वाला वर्ज़न याद दिलाने के अलावा सब कुछ करता है।'],
+  d_safe: ['Your bills can’t leave your phone', 'आपके बिल फ़ोन से बाहर नहीं जा सकते'],
+  d_safeP: ['The app does not ask for internet permission, so Android itself stops it from sending your bills anywhere. There is no sign-up, no ads and no tracking.', 'यह ऐप इंटरनेट की अनुमति मांगता ही नहीं, इसलिए Android खुद इसे आपके बिल कहीं भेजने से रोकता है। न साइन-अप, न विज्ञापन, न निगरानी।'],
+  d_safeP2: ['That also means nobody else has a copy. Save a backup file now and then, from My business.', 'इसका मतलब यह भी है कि किसी और के पास कॉपी नहीं है। “मेरा व्यवसाय” से समय-समय पर बैकअप फ़ाइल सेव करें।'],
+  d_scan: ['On a computer?', 'कंप्यूटर पर हैं?'], d_scanP: ['Scan this with your phone’s camera to open this page there.', 'फ़ोन के कैमरे से इसे स्कैन करें, यह पेज फ़ोन पर खुल जाएगा।'], d_qrAlt: ['QR code for this page', 'इस पेज का QR कोड'],
+  d_check: ['For careful people: check the file', 'सावधान लोगों के लिए: फ़ाइल जांचें'], d_checkP: ['The SHA-256 fingerprint of paisa-aaya.apk is:', 'paisa-aaya.apk का SHA-256 फ़िंगरप्रिंट:'], d_source: ['Read the source code', 'सोर्स कोड पढ़ें'],
+
   // claim file
   proof: ['Papers to attach', 'साथ लगाने वाले कागज़'], proofP: ['Tick what you have. The file lists what is still missing.', 'जो आपके पास है उस पर निशान लगाएं। फ़ाइल में बाकी की सूची रहेगी।'],
   print: ['Print or save as PDF', 'प्रिंट करें या PDF सेव करें'], openOdr: ['Open the MSME ODR portal', 'MSME ODR पोर्टल खोलें'],
