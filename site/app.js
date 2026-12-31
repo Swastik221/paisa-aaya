@@ -2,7 +2,7 @@ import { $, h, show } from './dom.js';
 import { t, d, lang, setLang, today, proofWords, PROOF } from './words.js';
 import { claim, addDays, daysBetween, RATES_CHECKED } from './interest.js';
 import { rupees, rupeesExact, showDate } from './dates.js';
-import { addBill, billsFromCsv, clean, cover, emptyBook, goodUdyam, load, nextStep, owed, sampleBook, save, STEPS, whatsappLink } from './book.js';
+import { addBill, billsFromCsv, clean, cover, emptyBook, goodUdyam, load, nextStep, owed, sampleBook, save, STEPS, upcoming, whatsappLink } from './book.js';
 import { message } from './messages.js';
 import { badDate, billForm, field, showAmount, toAmount } from './billform.js';
 
@@ -17,6 +17,14 @@ function toast(words) {
 function keep() {
   try { save(book); } catch { toast(t('e_save')); }
   draw();
+  remind();
+}
+/** In the Android app, asks the phone to say when each buyer's next step is due. */
+function remind() {
+  if (!globalThis.phone) return;
+  globalThis.phone.remind(book.sample ? [] : upcoming(book, today()).map(({ buyer, on, step, covered }) => ({
+    id: buyer.id, on, title: buyer.name, text: step === 'late' ? t('r_late') : t('r_next', { s: stepWords({ kind: step }, covered) }),
+  })));
 }
 const button = (key, onclick, kind = 'button') => h('button', { type: 'button', class: kind, onclick }, t(key));
 
@@ -113,8 +121,10 @@ function profileDialog() {
 
 // ---------- files ----------
 function backup() {
-  const url = URL.createObjectURL(new Blob([JSON.stringify({ app: 'paisa-aaya', ...book }, null, 2)], { type: 'application/json' }));
-  h('a', { href: url, download: `paisa-aaya-${today()}.json` }).click();
+  const name = `paisa-aaya-${today()}.json`, text = JSON.stringify({ app: 'paisa-aaya', ...book }, null, 2);
+  if (globalThis.phone) { globalThis.phone.save(name, text); return; }
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  h('a', { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 async function restore(e) {
@@ -314,7 +324,7 @@ function addFromHome() {
   draw();
   billDialog({ draft });
 }
-$('lang').onclick = () => { setLang(lang() === 'hi' ? 'en' : 'hi'); msgLang = null; draw(); };
+$('lang').onclick = () => { setLang(lang() === 'hi' ? 'en' : 'hi'); msgLang = null; draw(); remind(); };
 $('settings').onclick = profileDialog;
 addEventListener('hashchange', draw);
 // Another tab may have changed the book, and the day may have changed while this one was asleep.
@@ -323,4 +333,5 @@ let day = today();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && today() !== day && !dialog.open) { day = today(); draw(); } });
 draw();
 addFromHome();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+remind();
+if (!globalThis.phone && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

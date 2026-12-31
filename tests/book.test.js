@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addBill, billsFromCsv, clean, cover, emptyBook, goodUdyam, load, nextStep, owed, sampleBook, save, toPaise, whatsappLink } from '../site/book.js';
+import { addBill, billsFromCsv, clean, cover, emptyBook, goodUdyam, load, nextStep, owed, sampleBook, save, toPaise, upcoming, whatsappLink } from '../site/book.js';
 import { message } from '../site/messages.js';
 
 const TODAY = '2027-01-01';
@@ -113,4 +113,13 @@ test('WhatsApp links', () => {
   assert.match(whatsappLink('98765 43210', 'a&b'), /^https:\/\/wa\.me\/919876543210\?text=a%26b$/);
   assert.match(whatsappLink('+91 98765-43210', ''), /\/919876543210\?/);
   assert.match(whatsappLink('', 'x'), /wa\.me\/\?text=x/);
+});
+
+test('days to be reminded about', () => {
+  const days = (book) => upcoming(book, TODAY).map((u) => [u.on, u.step]);
+  assert.deepEqual(days(withBill({ accepted: '2026-12-28' })), [['2027-01-13', 'late']]); // the day after the last day
+  const sent = withBill();
+  assert.deepEqual(days(sent), []); // already due, so the app shows it instead
+  sent.buyers[0].log.push({ date: TODAY, step: 'reminder' });
+  assert.deepEqual(days(sent), [['2027-01-08', 'firm']]);
 });

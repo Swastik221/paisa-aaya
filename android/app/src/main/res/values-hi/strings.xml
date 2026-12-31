@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">पैसा आया</string>
+    <string name="channel">भुगतान की याद</string>
+    <string name="not_saved">फ़ाइल सेव नहीं हुई। फिर से कोशिश करें।</string>
+    <string name="no_app">इस फ़ोन में इसे खोलने वाला ऐप नहीं है।</string>
+</resources>

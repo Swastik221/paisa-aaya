@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Paisa Aaya</string>
+    <string name="channel">Payment reminders</string>
+    <string name="not_saved">The file was not saved. Please try again.</string>
+    <string name="no_app">No app on this phone can open that.</string>
+</resources>

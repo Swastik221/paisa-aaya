@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink">#1b2a7a</color>
+    <color name="yellow">#ffd84a</color>
+    <color name="page">#f3f5fb</color>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/ink</item>
+        <item name="android:colorAccent">@color/ink</item>
+        <item name="android:statusBarColor">@color/yellow</item>
+        <item name="android:windowBackground">@color/yellow</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

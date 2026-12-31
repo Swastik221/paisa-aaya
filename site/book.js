@@ -99,6 +99,15 @@ export function nextStep(sums, log, today) {
   return today < ready ? { kind: 'pause', until: ready, after } : { kind: after };
 }
 
+/** What each buyer needs next and on which day, for days still to come. */
+export function upcoming(book, today) {
+  return book.buyers.flatMap((buyer) => {
+    const sums = owed(book, buyer, today), step = nextStep(sums, buyer.log, today);
+    if (step.kind === 'wait') return [{ buyer, on: addDays(step.until, 1), step: 'late', covered: sums.covered }];
+    return step.kind === 'pause' ? [{ buyer, on: step.until, step: step.after, covered: sums.covered }] : [];
+  });
+}
+
 // Reading a CSV exported from Tally, Excel or similar.
 export function readCsv(source) {
   const s = source.replace(/^\ufeff/, '');

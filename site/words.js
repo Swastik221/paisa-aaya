@@ -95,6 +95,9 @@ const W = {
   impColumns: ['I couldn’t find the columns. The file needs a buyer name, a date and an amount, with headings.', 'कॉलम नहीं मिले। फ़ाइल में शीर्षक के साथ खरीदार का नाम, तारीख और रकम होनी चाहिए।'], w_amount: ['no amount owed', 'बकाया रकम नहीं'], w_date: ['date not understood', 'तारीख समझ नहीं आई'], w_future: ['date is in the future', 'तारीख अभी आई नहीं'], w_old: ['older than February 2023', 'फ़रवरी 2023 से पुराना'],
   impHint: ['In Tally: Display, Statements of Accounts, Outstandings, Receivables, then export as CSV. In Excel: Save As, CSV.', 'Tally में: Display, Statements of Accounts, Outstandings, Receivables, फिर CSV में एक्सपोर्ट करें। Excel में: Save As, CSV।'],
 
+  // reminders, in the Android app
+  r_late: ['The time to pay is over. You can send a reminder.', 'भुगतान का समय निकल गया। अब याद दिला सकते हैं।'], r_next: ['Next step: {s}', 'अगला कदम: {s}'],
+
   // claim file
   proof: ['Papers to attach', 'साथ लगाने वाले कागज़'], proofP: ['Tick what you have. The file lists what is still missing.', 'जो आपके पास है उस पर निशान लगाएं। फ़ाइल में बाकी की सूची रहेगी।'],
   print: ['Print or save as PDF', 'प्रिंट करें या PDF सेव करें'], openOdr: ['Open the MSME ODR portal', 'MSME ODR पोर्टल खोलें'],
@@ -104,13 +107,21 @@ export const PROOF = {
   delivery: ['Signed delivery challan, e-way bill or proof the work was done', 'हस्ताक्षरित डिलीवरी चालान, ई-वे बिल या काम पूरा होने का सबूत'], asked: ['Messages asking for payment', 'भुगतान मांगने वाले संदेश'], ledger: ['Ledger and bank statement showing what was paid', 'खाता बही और बैंक स्टेटमेंट, जिसमें मिला भुगतान दिखे'],
 };
 
+// The Android app keeps bills on the phone, not in a browser.
+const PHONE = {
+  micNote: ['Speaking uses your phone’s speech service, which may send the sound to its maker. Typing stays on this phone.', 'बोलने पर आपके फ़ोन की आवाज़ सेवा चलती है, जो आवाज़ अपनी कंपनी को भेज सकती है। लिखा हुआ इसी फ़ोन पर रहता है।'],
+  privP: ['No sign-up. No server. Your bills stay on this phone, and the app has no permission to use the internet. Deleting the app deletes them, so keep a backup file.', 'न साइन-अप, न सर्वर। बिल इसी फ़ोन में रहते हैं, और इस ऐप को इंटरनेट की अनुमति ही नहीं है। ऐप हटाने पर बिल भी मिट जाएंगे, इसलिए बैकअप फ़ाइल रखें।'],
+  e_save: ['Your phone would not save your book. Check that it has free space.', 'फ़ोन ने खाता सेव नहीं किया। देखें कि फ़ोन में जगह खाली है।'],
+};
+if (globalThis.phone) Object.assign(W, PHONE);
+
 const at = () => (lang() === 'hi' ? 1 : 0);
 let current;
 export function lang() {
   if (!current) {
     let saved = null;
     try { saved = localStorage.getItem('paisaaaya.lang'); } catch { /* storage is off */ }
-    current = saved === 'hi' || saved === 'en' ? saved : 'en';
+    current = saved === 'hi' || saved === 'en' ? saved : globalThis.navigator?.language?.startsWith('hi') ? 'hi' : 'en';
   }
   return current;
 }
@@ -125,4 +136,4 @@ export function t(key, values = {}) {
 export const proofWords = (k, i = at()) => PROOF[k][i];
 export const d = (iso) => showDate(iso, lang());
 export const today = () => todayIso();
-export const allWords = W;
+export const allWords = W, phoneWords = PHONE;

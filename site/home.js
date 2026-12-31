@@ -42,4 +42,4 @@ function draw() {
 }
 $('lang').onclick = () => { setLang(lang() === 'hi' ? 'en' : 'hi'); draw(); };
 draw();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!globalThis.phone && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
