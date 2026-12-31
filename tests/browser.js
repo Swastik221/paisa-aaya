@@ -1,4 +1,4 @@
-// Uses the real app in Chrome from first bill to claim file. Run with: npm run test:browser
+// Uses the real app in Chrome. Three parts that don't share anything run side by side: npm run test:browser
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -9,14 +9,6 @@ import { todayIso } from '../site/dates.js';
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const site = new URL('../site/', import.meta.url);
-const server = createServer(async (req, res) => {
-  const path = new URL(req.url, 'http://x').pathname.replace(/\/$/, '/index.html').slice(1);
-  try { const body = await readFile(new URL(path, site)); res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'text/plain' }).end(body); } catch { res.writeHead(404).end(); }
-});
-await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-const url = `http://127.0.0.1:${server.address().port}/`;
-const chrome = await openChrome();
-let step = '';
 const HELP = `
   const $$ = (s) => [...document.querySelectorAll(s)];
   const settle = () => new Promise((r) => setTimeout(r, 120));
@@ -25,12 +17,42 @@ const HELP = `
   const text = () => document.querySelector('main').innerText;
   const book = () => JSON.parse(localStorage.getItem('paisaaaya.v1'));
 `;
-try {
-  const page = await chrome.page({ width: 390, height: 844, mobile: true });
-  const run = (code) => page.run(HELP + code);
-  const today = todayIso();
-  const it = async (name, fn) => { step = name; await fn(); console.log(`✔ ${name}`); };
 
+/** Runs one part with its own server and its own Chrome, so parts can't disturb each other. */
+async function part(work) {
+  const server = createServer(async (req, res) => {
+    const path = new URL(req.url, 'http://x').pathname.replace(/\/$/, '/index.html').slice(1);
+    try { const body = await readFile(new URL(path, site)); res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'text/plain' }).end(body); } catch { res.writeHead(404).end(); }
+  });
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  const chrome = await openChrome();
+  let step = 'starting';
+  try {
+    const page = await chrome.page({ width: 390, height: 844, mobile: true });
+    const run = (code) => page.run(HELP + code);
+    const it = async (name, fn) => { step = name; await fn(); console.log(`✔ ${name}`); };
+    await work({ page, run, it, url, chrome, server });
+    step = 'no errors in the console';
+    assert.deepEqual(page.errors.filter((e) => !/ERR_(INTERNET_DISCONNECTED|CONNECTION_REFUSED)/.test(e)), []);
+  } catch (e) {
+    console.error(`✖ ${step}\n`, e);
+    process.exitCode = 1;
+  } finally { await chrome.close(); server.close(); }
+}
+const today = todayIso();
+/** A saved book with one covered supplier and one late bill, for the parts that don't start from nothing. */
+const SAVED = JSON.stringify({
+  profile: { name: 'Asha Works', work: 'make', size: 'micro', udyam: 'UDYAM-UP-43-0000001' },
+  buyers: [{ id: 'first', name: 'Sharma Traders', phone: '9876543210', log: [{ date: today, step: 'reminder' }] }],
+  bills: [{ id: 'a', buyerId: 'first', number: 'A-1', amount: 15000000, accepted: addDays(today, -75), payments: [{ date: today, amount: 5000000 }] }],
+});
+async function open(page, url, saved = SAVED) {
+  await page.go(`${url}app.html`);
+  await page.run(`localStorage.setItem('paisaaaya.v1', ${JSON.stringify('SAVED')});`.replace('"SAVED"', JSON.stringify(saved)));
+}
+
+const journey = part(async ({ page, run, it, url }) => {
   await it('one spoken line fills the bill and the slip', async () => {
     await page.go(url);
     assert.match(await run('return document.querySelector("#slip").innerText'), /Example/);
@@ -83,6 +105,10 @@ try {
     assert.match(await run(`return document.querySelector('.paper').innerText`), /Papers attached\s+Copies of every bill/);
     if (process.env.SHOTS) await page.pdf(`${process.env.SHOTS}/claim.pdf`);
   });
+});
+
+const files = part(async ({ page, run, it, url }) => {
+  await open(page, url);
   await it('a CSV file adds bills, and markup in a name stays text', async () => {
     await page.go(`${url}app.html`);
     const csv = `Date,Ref. No.,Party's Name,Pending Amount\n${addDays(today, -40)},Z1,<img src=x onerror=alert(1)>,"10,000.00 Dr"\nsoon,Z2,Late Ltd,5\n`;
@@ -92,16 +118,6 @@ try {
     await run(`await click('Close');`);
     assert.equal(await run(`return $$('main img').length`), 0);
     assert.match(await run('return text()'), /<img src=x/);
-  });
-  await it('speaking fills the bill, and silence is handled', async () => {
-    const mic = await chrome.page({ width: 390, height: 844, mobile: true });
-    await mic.send('Page.addScriptToEvaluateOnNewDocument', { source: `globalThis.webkitSpeechRecognition = globalThis.SpeechRecognition = class { start() { window.heardLang = this.lang; setTimeout(() => { if (window.sound) this.onresult({ results: [[{ transcript: window.sound }]] }); this.onend(); }, 20); } stop() {} };` });
-    await mic.go(url);
-    const talk = (sound) => mic.run(`${HELP} window.sound = ${JSON.stringify(sound)}; await click('Speak'); await settle(); return [document.querySelector('.said').textContent, document.querySelector('.field input').value, window.heardLang];`);
-    assert.deepEqual(await talk(''), ['I couldn’t hear that. Try again, or type it.', '1,50,000', 'en-IN']);
-    assert.deepEqual(await talk('Gupta Stores ko 20 din pehle dhai lakh ka maal diya'), ['Check these details before you use them.', '2,50,000', 'en-IN']);
-    assert.match((await talk('Gupta Stores ko maal diya'))[0], /Please fill in: bill amount, goods or work delivered on/);
-    assert.deepEqual(mic.errors, []);
   });
   await it('a backup restores, and a stray file is refused', async () => {
     await page.go(`${url}app.html`);
@@ -131,7 +147,32 @@ try {
     await run(`location.hash = '#/claim/${id}'; await settle(); await settle();`);
     assert.equal(await run('return location.hash'), `#/buyer/${id}`);
   });
+});
+
+const phone = part(async ({ page, run, it, url, chrome, server }) => {
+  await it('speaking fills the bill, and silence is handled', async () => {
+    const mic = await chrome.page({ width: 390, height: 844, mobile: true });
+    await mic.send('Page.addScriptToEvaluateOnNewDocument', { source: `globalThis.webkitSpeechRecognition = globalThis.SpeechRecognition = class { start() { window.heardLang = this.lang; setTimeout(() => { if (window.sound) this.onresult({ results: [[{ transcript: window.sound }]] }); this.onend(); }, 20); } stop() {} };` });
+    await mic.go(url);
+    const talk = (sound) => mic.run(`${HELP} window.sound = ${JSON.stringify(sound)}; await click('Speak'); await settle(); return [document.querySelector('.said').textContent, document.querySelector('.field input').value, window.heardLang];`);
+    assert.deepEqual(await talk(''), ['I couldn’t hear that. Try again, or type it.', '1,50,000', 'en-IN']);
+    assert.deepEqual(await talk('Gupta Stores ko 20 din pehle dhai lakh ka maal diya'), ['Check these details before you use them.', '2,50,000', 'en-IN']);
+    assert.match((await talk('Gupta Stores ko maal diya'))[0], /Please fill in: bill amount, goods or work delivered on/);
+    assert.deepEqual(mic.errors, []);
+  });
+  await it('the download page offers the app, in both languages', async () => {
+    await page.go(`${url}download/`);
+    assert.match(await run(`return document.querySelector('#get').href`), /^https:\/\/github\.com\/Swastik221\/paisa-aaya\/releases\/download\/v[\d.]+\/paisa-aaya\.apk$/);
+    for (const words of [/Download for Android/, /डाउनलोड करें/]) {
+      assert.match(await run('return text()'), words);
+      assert.equal(await run('return $$("[data-t]").filter((e) => !e.textContent.trim()).length + $$("img").filter((i) => !i.naturalWidth).length'), 0);
+      assert.equal(await run('return document.documentElement.scrollWidth - innerWidth'), 0);
+      await run(`document.querySelector('#lang').click();`);
+    }
+  });
   await it('it survives a reload, speaks Hindi, fits the phone, and works offline', async () => {
+    await open(page, url, SAVED.replace('Sharma Traders', 'A very long buyer name, Sharma and Sons Traders and Distributors Private Limited'));
+    await page.go(`${url}app.html`);
     await run(`document.querySelector('#lang').click();`);
     await page.run('await navigator.serviceWorker.ready;');
     await page.go(`${url}app.html`);
@@ -143,10 +184,6 @@ try {
       assert.equal(wide, 0, `${hash} is wider than the phone`);
     }
   });
-  const real = page.errors.filter((e) => !/ERR_(INTERNET_DISCONNECTED|CONNECTION_REFUSED)/.test(e));
-  assert.deepEqual(real, []);
-  console.log('✔ no errors in the console');
-} catch (e) {
-  console.error(`✖ ${step}\n`, e);
-  process.exitCode = 1;
-} finally { await chrome.close(); server.close(); }
+});
+
+await Promise.all([journey, files, phone]);

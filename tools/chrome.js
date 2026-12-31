@@ -61,6 +61,7 @@ export async function openChrome() {
       const gone = new Promise((ok) => proc.on('exit', ok));
       proc.kill();
       await gone;
+      proc.stderr.destroy(); // Chrome's helpers can hold this open and keep the script waiting
       rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     },
   };

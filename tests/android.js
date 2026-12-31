@@ -16,7 +16,7 @@ async function until(what, test, seconds = 40) {
   throw new Error(`Waited too long for: ${what}`);
 }
 const screen = () => execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 });
-/** The share of dark pixels in the middle of the screen: near zero for a blank page. */
+/** The share of dark pixels in the middle of the screen, near zero for a blank page. Also whether our yellow header is showing. */
 function ink(png) {
   let at = 8, wide, high, data = [];
   while (at < png.length) {
@@ -26,7 +26,7 @@ function ink(png) {
     at += size + 12;
   }
   const raw = inflateSync(Buffer.concat(data)), row = wide * 4;
-  let above = Buffer.alloc(row), dark = 0, seen = 0;
+  let above = Buffer.alloc(row), dark = 0, seen = 0, ours = false;
   for (let y = 0; y < high; y++) {
     const how = raw[y * (row + 1)], line = Buffer.from(raw.subarray(y * (row + 1) + 1, (y + 1) * (row + 1)));
     for (let x = 0; x < row; x++) {
@@ -35,9 +35,10 @@ function ink(png) {
       line[x] += [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][how];
     }
     if (y > high * 0.33 && y < high * 0.75) for (let x = Math.floor(wide * 0.15) * 4; x < wide * 0.85 * 4; x += 4) { seen++; if (line[x] < 130) dark++; }
+    if (y === Math.floor(high * 0.06)) ours = line[8] > 240 && line[9] > 190 && line[10] < 120;
     above = line;
   }
-  return dark / seen;
+  return { dark: dark / seen, ours };
 }
 const shot = (name) => { if (shots) writeFileSync(`${shots}/${name}.png`, screen()); };
 const front = () => /(?:topResumedActivity|mResumedActivity|ResumedActivity)[=:].*/.exec(shell('dumpsys activity activities'))?.[0] ?? '';
@@ -122,7 +123,7 @@ try {
     shot('7-claim');
     await run(`await click('Print or save as PDF');`);
     await until('the print screen', () => /printspooler/i.test(front()), 20);
-    const drawn = await until('the claim to show in the print preview', () => { const n = ink(screen()); return n > 0.004 && n; }, 12).catch((e) => { shot('8-print'); throw e; });
+    const drawn = await until('the claim to show in the print preview', () => { const now = ink(screen()); return !now.ours && now.dark > 0.004 && now.dark; }, 25).catch((e) => { shot('8-print'); throw e; });
     console.log(`  print preview: ${(drawn * 100).toFixed(1)}% ink`);
     shot('8-print');
     shell('input keyevent 4');
