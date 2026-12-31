@@ -93,6 +93,44 @@ try {
     assert.equal(await run(`return $$('main img').length`), 0);
     assert.match(await run('return text()'), /<img src=x/);
   });
+  await it('speaking fills the bill, and silence is handled', async () => {
+    const mic = await chrome.page({ width: 390, height: 844, mobile: true });
+    await mic.send('Page.addScriptToEvaluateOnNewDocument', { source: `globalThis.webkitSpeechRecognition = globalThis.SpeechRecognition = class { start() { window.heardLang = this.lang; setTimeout(() => { if (window.sound) this.onresult({ results: [[{ transcript: window.sound }]] }); this.onend(); }, 20); } stop() {} };` });
+    await mic.go(url);
+    const talk = (sound) => mic.run(`${HELP} window.sound = ${JSON.stringify(sound)}; await click('Speak'); await settle(); return [document.querySelector('.said').textContent, document.querySelector('.field input').value, window.heardLang];`);
+    assert.deepEqual(await talk(''), ['I couldn’t hear that. Try again, or type it.', '1,50,000', 'en-IN']);
+    assert.deepEqual(await talk('Gupta Stores ko 20 din pehle dhai lakh ka maal diya'), ['Check these details before you use them.', '2,50,000', 'en-IN']);
+    assert.match((await talk('Gupta Stores ko maal diya'))[0], /Please fill in: bill amount, goods or work delivered on/);
+    assert.deepEqual(mic.errors, []);
+  });
+  await it('a backup restores, and a stray file is refused', async () => {
+    await page.go(`${url}app.html`);
+    const load = (body) => run(`await click('My business'); const f = new File([${JSON.stringify(body)}], 'b.json'); const dt = new DataTransfer(); dt.items.add(f); const i = $$('dialog input[type=file]')[0]; i.files = dt.files; i.dispatchEvent(new Event('change')); await settle(); await settle();`);
+    const before = await run('return book()');
+    await load('{"hello":1}');
+    assert.match(await run(`return document.querySelector('#toast').textContent`), /not a Paisa Aaya backup/);
+    assert.deepEqual(await run('return book()'), before);
+    const saved = { app: 'paisa-aaya', ...before, buyers: before.buyers.map((b, i) => (i ? b : { ...b, name: 'Restored Ltd' })) };
+    await load(JSON.stringify(saved));
+    await run(`await click('Restore from a backup');`);
+    assert.equal((await run('return book()')).buyers[0].name, 'Restored Ltd');
+    assert.equal((await run('return book()')).bills.length, before.bills.length);
+  });
+  await it('a paid bill can have its interest let go', async () => {
+    await run(`$$('.buyers a').find((a) => a.textContent.includes('Restored Ltd')).click(); await settle(); await click('Record a payment'); await click('Save');`);
+    assert.match(await run('return text()'), /Ask for the interest, or let it go/);
+    await run(`await click('Let the interest go');`);
+    assert.match(await run('return text()'), /owes you nothing/);
+  });
+  await it('a trader never sees the law or a claim file', async () => {
+    await run(`await click('My business'); $$('dialog input[value=resell]')[0].click(); await click('Save'); location.hash = '#/'; await settle();`);
+    assert.match(await run('return text()'), /You buy and resell/);
+    await run(`$$('.buyers a').find((a) => a.textContent.includes('<img')).click(); await settle();`);
+    const id = (await run('return location.hash')).split('/')[2];
+    assert.doesNotMatch(await run(`return text() + document.querySelector('#msg').value`), /MSMED|interest\b(?! rule)|Claim file/);
+    await run(`location.hash = '#/claim/${id}'; await settle(); await settle();`);
+    assert.equal(await run('return location.hash'), `#/buyer/${id}`);
+  });
   await it('it survives a reload, speaks Hindi, fits the phone, and works offline', async () => {
     await run(`document.querySelector('#lang').click();`);
     await page.run('await navigator.serviceWorker.ready;');
